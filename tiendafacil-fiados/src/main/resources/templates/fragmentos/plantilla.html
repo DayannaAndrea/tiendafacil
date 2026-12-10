@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<!-- Fragmentos reutilizables: encabezado, mensajes y pie de página -->
+<head th:fragment="cabeza(titulo)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${titulo} + ' | TiendaFácil'">TiendaFácil</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+</head>
+<body>
+<header th:fragment="encabezado" class="barra">
+    <a class="marca" th:href="@{/clientes}">TiendaFácil</a>
+    <nav>
+        <a th:href="@{/clientes}">Clientes</a>
+        <a th:href="@{/clientes(deudores=true)}">Deudores</a>
+        <a th:href="@{/clientes/nuevo}">Nuevo cliente</a>
+    </nav>
+</header>
+
+<div th:fragment="mensajes">
+    <p class="alerta exito" th:if="${exito}" th:text="${exito}"></p>
+    <p class="alerta error" th:if="${error}" th:text="${error}"></p>
+</div>
+
+<footer th:fragment="pie" class="pie">
+    TiendaFácil · Módulo de clientes y fiados · Spring Boot · Dayanna Andrea García Giraldo · SENA
+</footer>
+</body>
+</html>

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/plantilla :: cabeza('Cliente')}"></head>
+<body>
+<header th:replace="~{fragmentos/plantilla :: encabezado}"></header>
+<main class="contenido">
+    <h1 th:text="${esEdicion} ? 'Editar cliente' : 'Nuevo cliente'">Nuevo cliente</h1>
+    <p class="ayuda">Los campos con * son obligatorios.</p>
+
+    <!-- novalidate: las validaciones las hace el servidor y se muestran debajo de cada campo -->
+    <form class="formulario" method="post" novalidate th:object="${cliente}"
+          th:action="${esEdicion} ? @{/clientes/{id}(id=${cliente.idCliente})} : @{/clientes}">
+
+        <label for="documento">Documento *</label>
+        <input id="documento" type="text" inputmode="numeric" th:field="*{documento}" th:readonly="${esEdicion}"
+               th:classappend="${#fields.hasErrors('documento')} ? 'invalido'">
+        <small class="error-campo" th:if="${#fields.hasErrors('documento')}" th:errors="*{documento}"></small>
+
+        <label for="nombre">Nombre completo *</label>
+        <input id="nombre" type="text" th:field="*{nombre}" th:classappend="${#fields.hasErrors('nombre')} ? 'invalido'">
+        <small class="error-campo" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></small>
+
+        <div class="fila">
+            <div>
+                <label for="telefono">Teléfono</label>
+                <input id="telefono" type="text" inputmode="numeric" th:field="*{telefono}"
+                       th:classappend="${#fields.hasErrors('telefono')} ? 'invalido'">
+                <small class="error-campo" th:if="${#fields.hasErrors('telefono')}" th:errors="*{telefono}"></small>
+            </div>
+            <div>
+                <label for="correo">Correo</label>
+                <input id="correo" type="text" th:field="*{correo}" th:classappend="${#fields.hasErrors('correo')} ? 'invalido'">
+                <small class="error-campo" th:if="${#fields.hasErrors('correo')}" th:errors="*{correo}"></small>
+            </div>
+        </div>
+
+        <label for="cupoCredito">Cupo de crédito (pesos) *</label>
+        <input id="cupoCredito" type="text" inputmode="numeric" th:field="*{cupoCredito}"
+               th:classappend="${#fields.hasErrors('cupoCredito')} ? 'invalido'">
+        <small class="error-campo" th:if="${#fields.hasErrors('cupoCredito')}" th:errors="*{cupoCredito}"></small>
+
+        <div class="botones">
+            <button type="submit" class="boton">Guardar</button>
+            <a class="boton secundario" th:href="@{/clientes}">Cancelar</a>
+        </div>
+    </form>
+</main>
+<footer th:replace="~{fragmentos/plantilla :: pie}"></footer>
+</body>
+</html>

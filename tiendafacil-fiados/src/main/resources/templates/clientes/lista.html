@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/plantilla :: cabeza('Clientes')}"></head>
+<body>
+<header th:replace="~{fragmentos/plantilla :: encabezado}"></header>
+<main class="contenido">
+    <div class="titulo">
+        <h1 th:text="${deudores} ? 'Clientes con saldo pendiente' : 'Clientes y fiados'">Clientes</h1>
+        <a class="boton" th:href="@{/clientes/nuevo}">+ Nuevo cliente</a>
+    </div>
+    <div th:replace="~{fragmentos/plantilla :: mensajes}"></div>
+
+    <div class="tarjetas">
+        <div class="tarjeta alerta-roja">
+            <span>Total por cobrar</span>
+            <strong th:text="'$ ' + ${#numbers.formatDecimal(totalPorCobrar, 1, 'POINT', 0, 'COMMA')}">$ 0</strong>
+        </div>
+        <div class="tarjeta">
+            <span>Clientes mostrados</span>
+            <strong th:text="${#lists.size(clientes)}">0</strong>
+        </div>
+    </div>
+
+    <!-- Búsqueda por nombre o documento (método GET) -->
+    <form class="filtros" method="get" th:action="@{/clientes}">
+        <input type="search" name="buscar" maxlength="80" placeholder="Buscar por nombre o documento..." th:value="${buscar}">
+        <button type="submit" class="boton secundario">Buscar</button>
+        <a class="boton secundario" th:href="@{/clientes}">Limpiar</a>
+    </form>
+
+    <table>
+        <thead>
+        <tr><th>Documento</th><th>Nombre</th><th>Teléfono</th><th class="der">Cupo</th><th class="der">Saldo</th><th>Acciones</th></tr>
+        </thead>
+        <tbody>
+        <tr th:if="${#lists.isEmpty(clientes)}"><td colspan="6" class="vacio">No se encontraron clientes.</td></tr>
+        <tr th:each="c : ${clientes}">
+            <td th:text="${c.documento}"></td>
+            <td><a th:href="@{/clientes/{id}(id=${c.idCliente})}" th:text="${c.nombre}"></a></td>
+            <td th:text="${c.telefono} ?: '—'"></td>
+            <td class="der" th:text="'$ ' + ${#numbers.formatDecimal(c.cupoCredito, 1, 'POINT', 0, 'COMMA')}"></td>
+            <td class="der"><span th:class="${c.tieneDeuda()} ? 'etiqueta bajo' : 'etiqueta ok'"
+                                  th:text="'$ ' + ${#numbers.formatDecimal(c.saldo, 1, 'POINT', 0, 'COMMA')}"></span></td>
+            <td class="acciones">
+                <a class="boton" th:href="@{/clientes/{id}(id=${c.idCliente})}">Cuenta</a>
+                <a class="boton secundario" th:href="@{/clientes/{id}/editar(id=${c.idCliente})}">Editar</a>
+                <!-- Eliminar usa POST porque modifica datos -->
+                <form method="post" th:action="@{/clientes/{id}/eliminar(id=${c.idCliente})}"
+                      onsubmit="return confirm('¿Seguro que deseas eliminar este cliente?');">
+                    <button type="submit" class="boton peligro">Eliminar</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+<footer th:replace="~{fragmentos/plantilla :: pie}"></footer>
+</body>
+</html>

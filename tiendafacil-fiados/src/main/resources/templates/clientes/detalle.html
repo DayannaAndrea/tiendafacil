@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/plantilla :: cabeza('Cuenta del cliente')}"></head>
+<body>
+<header th:replace="~{fragmentos/plantilla :: encabezado}"></header>
+<main class="contenido">
+    <div class="titulo">
+        <div>
+            <h1 th:text="${cliente.nombre}">Cliente</h1>
+            <p class="ayuda" th:text="'Documento ' + ${cliente.documento} + ' · Cliente desde ' + ${#temporals.format(cliente.fechaRegistro, 'dd/MM/yyyy')}"></p>
+        </div>
+        <a class="boton secundario" th:href="@{/clientes}">← Volver</a>
+    </div>
+    <div th:replace="~{fragmentos/plantilla :: mensajes}"></div>
+
+    <div class="tarjetas">
+        <div class="tarjeta alerta-roja"><span>Saldo pendiente</span>
+            <strong th:text="'$ ' + ${#numbers.formatDecimal(cliente.saldo, 1, 'POINT', 0, 'COMMA')}"></strong></div>
+        <div class="tarjeta"><span>Cupo de crédito</span>
+            <strong th:text="'$ ' + ${#numbers.formatDecimal(cliente.cupoCredito, 1, 'POINT', 0, 'COMMA')}"></strong></div>
+        <div class="tarjeta"><span>Cupo disponible</span>
+            <strong th:text="'$ ' + ${#numbers.formatDecimal(cliente.cupoDisponible, 1, 'POINT', 0, 'COMMA')}"></strong></div>
+    </div>
+
+    <div class="dos-columnas">
+        <!-- Formulario para registrar una venta fiada o un abono -->
+        <section>
+            <h2>Registrar movimiento</h2>
+            <form class="formulario" method="post" novalidate th:object="${movimiento}"
+                  th:action="@{/clientes/{id}/movimientos(id=${cliente.idCliente})}">
+                <label for="tipo">Tipo *</label>
+                <select id="tipo" th:field="*{tipo}" th:classappend="${#fields.hasErrors('tipo')} ? 'invalido'">
+                    <option value="">Seleccione...</option>
+                    <option th:each="t : ${tipos}" th:value="${t}" th:text="${t.descripcion}"></option>
+                </select>
+                <small class="error-campo" th:if="${#fields.hasErrors('tipo')}" th:errors="*{tipo}"></small>
+
+                <label for="valor">Valor (pesos) *</label>
+                <input id="valor" type="text" inputmode="numeric" th:field="*{valor}"
+                       th:classappend="${#fields.hasErrors('valor')} ? 'invalido'">
+                <small class="error-campo" th:if="${#fields.hasErrors('valor')}" th:errors="*{valor}"></small>
+
+                <label for="fecha">Fecha *</label>
+                <input id="fecha" type="date" th:field="*{fecha}" th:classappend="${#fields.hasErrors('fecha')} ? 'invalido'">
+                <small class="error-campo" th:if="${#fields.hasErrors('fecha')}" th:errors="*{fecha}"></small>
+
+                <label for="descripcion">Descripción</label>
+                <input id="descripcion" type="text" placeholder="Ej: arroz y aceite" th:field="*{descripcion}"
+                       th:classappend="${#fields.hasErrors('descripcion')} ? 'invalido'">
+                <small class="error-campo" th:if="${#fields.hasErrors('descripcion')}" th:errors="*{descripcion}"></small>
+
+                <div class="botones"><button type="submit" class="boton">Registrar</button></div>
+            </form>
+        </section>
+
+        <!-- Historial de movimientos del cliente -->
+        <section>
+            <h2>Historial</h2>
+            <table>
+                <thead><tr><th>Fecha</th><th>Tipo</th><th>Descripción</th><th class="der">Valor</th></tr></thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(movimientos)}"><td colspan="4" class="vacio">Sin movimientos.</td></tr>
+                <tr th:each="m : ${movimientos}">
+                    <td th:text="${#temporals.format(m.fecha, 'dd/MM/yyyy')}"></td>
+                    <td><span th:class="${m.tipo.name() == 'FIADO'} ? 'etiqueta bajo' : 'etiqueta ok'" th:text="${m.tipo.descripcion}"></span></td>
+                    <td th:text="${m.descripcion} ?: '—'"></td>
+                    <td class="der" th:text="(${m.tipo.name() == 'FIADO'} ? '+ $ ' : '− $ ') + ${#numbers.formatDecimal(m.valor, 1, 'POINT', 0, 'COMMA')}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </section>
+    </div>
+</main>
+<footer th:replace="~{fragmentos/plantilla :: pie}"></footer>
+</body>
+</html>

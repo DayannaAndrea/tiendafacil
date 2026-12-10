@@ -1,0 +1,9 @@
+target/
+build/
+out/
+*.class
+node_modules/
+dist/
+.idea/
+*.iml
+.vscode/
