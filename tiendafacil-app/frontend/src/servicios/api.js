@@ -3,7 +3,8 @@
 // peticiones con fetch, agrega el token y adapta los datos al formato que usan las pantallas.
 import { fechaISO } from '../utilidades/formato.js';
 
-export const URL_API = import.meta.env.VITE_URL_API || 'http://localhost:3000/api';
+// En desarrollo la API está en otro puerto; en la versión compilada la publica el mismo servidor
+export const URL_API = import.meta.env.VITE_URL_API || (import.meta.env.DEV ? 'http://localhost:3000/api' : '/api');
 const CLAVE_TOKEN = 'tiendafacil-token';
 
 // ---------- Token de sesión ----------

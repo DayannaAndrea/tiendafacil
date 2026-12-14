@@ -1,0 +1,19 @@
+TIENDAFÁCIL - VERSIÓN EJECUTABLE
+Aprendiz: Dayanna Andrea García Giraldo - GA8-220501096-AA1-EV02
+
+Requisitos: Node.js 20 o superior y MySQL 8.
+
+1. Ejecute bd\tiendafacil_api.sql en MySQL Workbench (una sola vez).
+2. Haga doble clic en iniciar.bat.
+   - La primera vez crea el archivo .env y lo abre: escriba la contraseña de MySQL
+     en BD_CONTRASENA, guarde y vuelva a ejecutar iniciar.bat.
+3. Se abre el navegador en http://localhost:3000
+
+Usuarios de prueba:
+  admin@tiendafacil.com     / Admin1234     (administrador)
+  vendedor@tiendafacil.com  / Vendedor1234  (vendedor)
+
+Contenido:
+  public\   Front-end compilado (React)
+  src\      Servidor y API REST (Node.js + Express)
+  bd\       Script de la base de datos

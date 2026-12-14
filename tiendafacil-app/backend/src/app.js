@@ -1,6 +1,8 @@
 /**
  * Configuración de la aplicación Express: middlewares y rutas de la API.
  */
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import express from 'express';
 import { autenticar, permitirRoles } from './middlewares/autenticacion.js';
 import { manejoErrores, rutaNoEncontrada } from './middlewares/manejoErrores.js';
@@ -40,6 +42,20 @@ app.use('/api/productos', autenticar, rutasProductos);
 app.use('/api/clientes', autenticar, rutasClientes);
 app.use('/api/ventas', autenticar, rutasVentas);
 app.use('/api/reportes', autenticar, permitirRoles('administrador'), rutasReportes);
+
+// Si existe la versión compilada del front-end (carpeta public o ../frontend/dist),
+// la API también la publica: así toda la aplicación funciona en http://localhost:3000
+const CARPETAS_FRONTEND = [
+  process.env.CARPETA_FRONTEND,
+  fileURLToPath(new URL('../public', import.meta.url)),
+  fileURLToPath(new URL('../../frontend/dist', import.meta.url)),
+].filter(Boolean);
+const carpetaFrontend = CARPETAS_FRONTEND.find((c) => existsSync(`${c}/index.html`));
+if (carpetaFrontend) {
+  app.use(express.static(carpetaFrontend));
+  // Las rutas del front-end (/productos, /venta...) devuelven index.html y React Router decide qué mostrar
+  app.get(/^\/(?!api).*/, (req, res) => res.sendFile(`${carpetaFrontend}/index.html`));
+}
 
 app.use(rutaNoEncontrada);
 app.use(manejoErrores);

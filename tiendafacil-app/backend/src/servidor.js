@@ -10,6 +10,7 @@ const PUERTO = process.env.PUERTO || 3000;
 
 app.listen(PUERTO, async () => {
   console.log(`API TiendaFácil escuchando en http://localhost:${PUERTO}/api`);
+  console.log(`Aplicación (si el front-end está compilado): http://localhost:${PUERTO}`);
   // Se prueba la conexión a MySQL al iniciar para avisar si hay un problema
   try {
     await pool.query('SELECT 1');
